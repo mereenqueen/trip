@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Johnston → Frisco · The No-Kansas-City Route</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt:#26261f;
+    --sign-green:#364f6b;
+    --sign-green-dark:#283c52;
+    --line-yellow:#f2b824;
+    --paper:#f2f4ef;
+    --card:#ffffff;
+    --ink:#26261f;
+    --muted:#6c6f66;
+    --detour-red:#c8402e;
+    --sky:#3c7fa3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Barlow','Helvetica Neue',Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .disp{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;letter-spacing:.02em}
+
+  /* ---------- Hero: highway guide sign ---------- */
+  header{padding:48px 24px 8px;display:flex;justify-content:center}
+  .guide-sign{
+    background:var(--sign-green);
+    border:4px solid #fff;
+    outline:3px solid var(--sign-green-dark);
+    border-radius:18px;
+    color:#fff;
+    max-width:860px;width:100%;
+    padding:30px 38px 26px;
+    box-shadow:0 10px 24px rgba(38,38,31,.18);
+  }
+  .guide-sign .route-row{
+    display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+  }
+  .guide-sign h1{
+    font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+    font-weight:700;font-size:clamp(2.4rem,6vw,4rem);
+    text-transform:uppercase;letter-spacing:.03em;line-height:1;
+  }
+  .guide-sign .arrow{font-size:clamp(2rem,5vw,3.2rem);line-height:1}
+  .sign-sub{
+    margin-top:14px;display:flex;gap:22px;flex-wrap:wrap;
+    font-weight:500;font-size:1rem;
+  }
+  .sign-sub span b{font-weight:700}
+  .no-kc{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;color:var(--detour-red);
+    border-radius:8px;padding:3px 12px;font-weight:700;
+    text-transform:uppercase;font-size:.85rem;letter-spacing:.06em;
+  }
+  .no-kc svg{flex:none}
+
+  /* ---------- Layout ---------- */
+  main{max-width:1060px;margin:0 auto;padding:34px 24px 20px;display:grid;grid-template-columns:340px 1fr;gap:44px}
+  @media(max-width:820px){main{grid-template-columns:1fr}}
+
+  /* ---------- Map panel ---------- */
+  .map-panel{position:sticky;top:24px;align-self:start}
+  @media(max-width:820px){.map-panel{position:static}}
+  .map-card{background:var(--card);border-radius:14px;padding:22px 20px 16px;box-shadow:0 4px 14px rgba(38,38,31,.08)}
+  .map-card h2{font-family:'Barlow Condensed',Arial,sans-serif;font-size:1.15rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .map-key{font-size:.8rem;color:var(--muted);margin-top:10px;display:flex;gap:16px;flex-wrap:wrap}
+  .map-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+
+  /* ---------- Timeline ---------- */
+  .timeline{position:relative;padding-left:56px}
+  /* the two-lane highway spine */
+  .timeline::before{
+    content:"";position:absolute;left:18px;top:8px;bottom:8px;width:14px;
+    background:var(--asphalt);border-radius:7px;
+  }
+  .timeline::after{
+    content:"";position:absolute;left:24.5px;top:8px;bottom:8px;width:2px;
+    background:repeating-linear-gradient(to bottom,var(--line-yellow) 0 14px,transparent 14px 26px);
+  }
+  .stop{position:relative;margin-bottom:26px}
+  .stop .marker{
+    position:absolute;left:-49px;top:14px;width:30px;height:30px;border-radius:50%;
+    background:var(--sign-green);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;font-size:1rem;
+    border:3px solid #fff;box-shadow:0 0 0 2px var(--sign-green);z-index:1;
+  }
+  .stop.terminus .marker{background:var(--asphalt);box-shadow:0 0 0 2px var(--asphalt)}
+  .stop-card{
+    background:var(--card);border-radius:12px;padding:18px 22px;
+    box-shadow:0 4px 14px rgba(38,38,31,.08);
+    border-left:5px solid var(--sign-green);
+  }
+  .stop.terminus .stop-card{border-left-color:var(--asphalt)}
+  .stop-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .time{
+    font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;font-size:1.05rem;
+    background:var(--asphalt);color:var(--line-yellow);border-radius:6px;padding:2px 10px;
+    letter-spacing:.05em;
+  }
+  .stop-card h3{font-family:'Barlow Condensed',Arial,sans-serif;font-size:1.5rem;font-weight:700;line-height:1.15}
+  .place{color:var(--muted);font-size:.92rem;font-weight:500;margin-top:1px}
+  .stop-card p{margin-top:8px;font-size:.95rem}
+  .dur{
+    display:inline-block;margin-top:10px;font-size:.78rem;font-weight:600;
+    text-transform:uppercase;letter-spacing:.07em;color:var(--sign-green);
+    border:1.5px solid var(--sign-green);border-radius:20px;padding:2px 12px;
+  }
+  .stop.terminus .dur{color:var(--asphalt);border-color:var(--asphalt)}
+
+  /* nap strip */
+  .nap{
+    position:relative;margin:0 0 26px;background:#e6ecf3;border-radius:12px;
+    padding:14px 22px;border-left:5px solid var(--sky);
+    font-size:.95rem;
+  }
+  .nap .marker{
+    position:absolute;left:-49px;top:10px;width:30px;height:30px;border-radius:50%;
+    background:var(--sky);display:flex;align-items:center;justify-content:center;
+    border:3px solid #fff;box-shadow:0 0 0 2px var(--sky);font-size:15px;z-index:1;
+  }
+  .nap b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:1.1rem;letter-spacing:.02em}
+
+  /* ---------- Cost sign ---------- */
+  .cost-wrap{max-width:1060px;margin:8px auto 0;padding:0 24px 56px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:820px){.cost-wrap{grid-template-columns:1fr}}
+  .gas-sign{
+    background:var(--asphalt);color:#fff;border-radius:14px;padding:24px 28px;
+    box-shadow:0 8px 20px rgba(38,38,31,.22);
+  }
+  .gas-sign h2{
+    font-family:'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;
+    letter-spacing:.1em;font-size:1rem;color:var(--line-yellow);font-weight:700;margin-bottom:12px;
+  }
+  .gas-big{
+    font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;
+    font-size:clamp(2.2rem,5vw,3rem);color:var(--line-yellow);line-height:1;
+  }
+  .gas-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.25);font-size:.95rem}
+  .gas-line:last-of-type{border-bottom:none}
+  .gas-line b{color:var(--line-yellow)}
+  .note-card{
+    background:var(--card);border-radius:14px;padding:24px 28px;box-shadow:0 4px 14px rgba(38,38,31,.08);
+  }
+  .note-card h2{font-family:'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:1rem;color:var(--muted);font-weight:700;margin-bottom:12px}
+  .note-card ul{list-style:none}
+  .note-card li{padding:7px 0 7px 26px;position:relative;font-size:.95rem;border-bottom:1px dashed #e2e4dd}
+  .note-card li:last-child{border-bottom:none}
+  .note-card li::before{
+    content:"";position:absolute;left:0;top:14px;width:12px;height:12px;border-radius:3px;
+    background:var(--sign-green);
+  }
+  footer{padding:0 24px 42px;text-align:center;color:var(--muted);font-size:.82rem}
+
+  @media print{
+    body{background:#fff}
+    .map-panel{position:static}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="guide-sign">
+    <div class="route-row">
+      <h1>Johnston&nbsp;IA</h1><span class="arrow">→</span><h1>Frisco&nbsp;TX</h1>
+    </div>
+    <div class="sign-sub">
+      <span><b>≈ 770 miles</b> · one travel day</span>
+      <span><b>≈ 11.5 hrs</b> driving</span>
+      <span class="no-kc">
+        <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="3.5" y1="12.5" x2="12.5" y2="3.5" stroke="currentColor" stroke-width="2"/></svg>
+        Kansas City bypassed
+      </span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ---------- Schematic route map ---------- -->
+  <aside class="map-panel">
+    <div class="map-card">
+      <h2>The Route</h2>
+      <svg viewBox="0 0 300 560" width="100%" role="img" aria-label="Schematic map of the route from Johnston to Frisco through Council Bluffs, Holton, Emporia, Tonkawa and Edmond, bypassing Kansas City">
+        <defs>
+          <style>
+            .band{fill:#eef1ea}.band.alt{fill:#e5e9e1}
+            .state{font:700 13px 'Barlow Condensed',Arial,sans-serif;fill:#a3a79c;letter-spacing:2px}
+            .city{font:600 12.5px 'Barlow',Arial,sans-serif;fill:#26261f}
+            .hwy{font:700 10px 'Barlow Condensed',Arial,sans-serif;fill:#fff}
+          </style>
+        </defs>
+
+        <!-- state bands -->
+        <rect class="band" x="0" y="0" width="300" height="96"/>
+        <rect class="band alt" x="0" y="96" width="300" height="88"/>
+        <rect class="band" x="0" y="184" width="300" height="140"/>
+        <rect class="band alt" x="0" y="324" width="300" height="120"/>
+        <rect class="band" x="0" y="444" width="300" height="116"/>
+        <text class="state" x="288" y="20" text-anchor="end">IOWA</text>
+        <text class="state" x="288" y="116" text-anchor="end">NEBRASKA</text>
+        <text class="state" x="288" y="204" text-anchor="end">KANSAS</text>
+        <text class="state" x="288" y="344" text-anchor="end">OKLAHOMA</text>
+        <text class="state" x="288" y="464" text-anchor="end">TEXAS</text>
+
+        <!-- route: asphalt + dashed yellow centerline -->
+        <path d="M170 36 C 120 52, 88 64, 84 92 L 84 150 C 84 190, 96 210, 100 240
+                 C 104 268, 112 286, 118 312 L 126 372 C 130 402, 138 428, 146 462
+                 C 152 488, 160 508, 168 528"
+              fill="none" stroke="#26261f" stroke-width="10" stroke-linecap="round"/>
+        <path d="M170 36 C 120 52, 88 64, 84 92 L 84 150 C 84 190, 96 210, 100 240
+                 C 104 268, 112 286, 118 312 L 126 372 C 130 402, 138 428, 146 462
+                 C 152 488, 160 508, 168 528"
+              fill="none" stroke="#f2b824" stroke-width="2" stroke-dasharray="9 9"/>
+
+        <!-- bypassed Kansas City -->
+        <g>
+          <circle cx="218" cy="182" r="9" fill="none" stroke="#c8402e" stroke-width="2.5"/>
+          <line x1="211" y1="189" x2="225" y2="175" stroke="#c8402e" stroke-width="2.5"/>
+          <text class="city" x="218" y="208" text-anchor="middle" fill="#c8402e" font-weight="700">Kansas City</text>
+        </g>
+
+        <!-- highway shields -->
+        <g>
+          <rect x="112" y="52" width="34" height="16" rx="3" fill="#26261f"/><text class="hwy" x="129" y="64" text-anchor="middle">I-80</text>
+          <rect x="60" y="112" width="34" height="16" rx="3" fill="#26261f"/><text class="hwy" x="77" y="124" text-anchor="middle">US-75</text>
+          <rect x="78" y="252" width="34" height="16" rx="3" fill="#364f6b"/><text class="hwy" x="95" y="264" text-anchor="middle">I-335</text>
+          <rect x="100" y="392" width="34" height="16" rx="3" fill="#364f6b"/><text class="hwy" x="117" y="404" text-anchor="middle">I-35</text>
+        </g>
+
+        <!-- stops -->
+        <g>
+          <circle cx="170" cy="36" r="7" fill="#26261f" stroke="#fff" stroke-width="2.5"/>
+          <text class="city" x="182" y="40">Johnston</text>
+
+          <circle cx="84" cy="92" r="7" fill="#364f6b" stroke="#fff" stroke-width="2.5"/>
+          <text class="city" x="96" y="88">Council Bluffs</text>
+
+          <circle cx="88" cy="218" r="7" fill="#364f6b" stroke="#fff" stroke-width="2.5"/>
+          <text class="city" x="100" y="222">Holton</text>
+
+          <circle cx="112" cy="290" r="7" fill="#364f6b" stroke="#fff" stroke-width="2.5"/>
+          <text class="city" x="124" y="294">Emporia</text>
+
+          <circle cx="124" cy="360" r="7" fill="#364f6b" stroke="#fff" stroke-width="2.5"/>
+          <text class="city" x="136" y="364">Tonkawa</text>
+
+          <circle cx="142" cy="430" r="7" fill="#364f6b" stroke="#fff" stroke-width="2.5"/>
+          <text class="city" x="154" y="434">Edmond / OKC</text>
+
+          <circle cx="168" cy="528" r="8" fill="#26261f" stroke="#fff" stroke-width="2.5"/>
+          <text class="city" x="181" y="532" font-weight="700">Frisco</text>
+        </g>
+      </svg>
+      <div class="map-key">
+        <span><i style="background:#364f6b"></i>Playground stop</span>
+        <span><i style="background:#26261f"></i>Start / finish</span>
+        <span><i style="background:#c8402e"></i>Bypassed</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ---------- Timeline ---------- -->
+  <section class="timeline">
+
+    <div class="stop terminus">
+      <div class="marker">★</div>
+      <div class="stop-card">
+        <div class="stop-top"><span class="time">7:30 AM</span><h3>Roll out of Johnston</h3></div>
+        <p>Everyone's up with the 2-year-old anyway. From the Hilton on 86th Street it's five minutes to I-35/80 — breakfast done, tank full, west toward Council Bluffs.</p>
+      </div>
+    </div>
+
+    <div class="stop">
+      <div class="marker">1</div>
+      <div class="stop-card">
+        <div class="stop-top"><span class="time">9:20 AM</span><h3>Lake Manawa Dream Land Park</h3></div>
+        <div class="place">Council Bluffs, Iowa</div>
+        <p>Fully fenced with a single gate, separate toddler and big-kid zones, clean restrooms. First sprint of the day.</p>
+        <span class="dur">30 min</span>
+      </div>
+    </div>
+
+    <div class="stop">
+      <div class="marker">2</div>
+      <div class="stop-card">
+        <div class="stop-top"><span class="time">11:50 AM</span><h3>Linscott Park + lunch</h3></div>
+        <div class="place">Holton, Kansas · right off US-75</div>
+        <p>Covered pavilion and a well-loved playground. Grab lunch on Holton's town square, then buckle up by 12:45.</p>
+        <span class="dur">50 min · lunch</span>
+      </div>
+    </div>
+
+    <div class="nap">
+      <div class="marker">💤</div>
+      <b>1:00 – 2:00 PM · Nap on wheels.</b> Smooth, quiet miles through Topeka and onto the Kansas Turnpike while the toddler sleeps.
+    </div>
+
+    <div class="stop">
+      <div class="marker">3</div>
+      <div class="stop-card">
+        <div class="stop-top"><span class="time">2:30 PM</span><h3>Peter Pan Park</h3></div>
+        <div class="place">Emporia, Kansas</div>
+        <p>Two playgrounds, a pond, and a sprinkler pad for hot afternoons — perfect wake-up stop right after the nap.</p>
+        <span class="dur">30 min</span>
+      </div>
+    </div>
+
+    <div class="stop">
+      <div class="marker">4</div>
+      <div class="stop-card">
+        <div class="stop-top"><span class="time">5:00 PM</span><h3>Blinn Park</h3></div>
+        <div class="place">Tonkawa, Oklahoma · just off I-35</div>
+        <p>Splash pad, shaded seating, and restrooms. Cheapest gas of the whole trip is in Oklahoma — top off here.</p>
+        <span class="dur">30 min</span>
+      </div>
+    </div>
+
+    <div class="stop">
+      <div class="marker">5</div>
+      <div class="stop-card">
+        <div class="stop-top"><span class="time">6:50 PM</span><h3>Chitwood Park + dinner</h3></div>
+        <div class="place">Edmond, Oklahoma</div>
+        <p>Rocket-ship playground with a splash pad across the street, family restaurants nearby. Last big run — kids into PJs before you leave.</p>
+        <span class="dur">1 hr · dinner</span>
+      </div>
+    </div>
+
+    <div class="stop terminus">
+      <div class="marker">🏁</div>
+      <div class="stop-card">
+        <div class="stop-top"><span class="time">10:30 PM</span><h3>Arrive Frisco, Texas</h3></div>
+        <p>Toddler is asleep by 9 as usual; the 10-year-old fades around the Texas line. I-35 to Denton, then US-380 or the Sam Rayburn Tollway in.</p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- ---------- Cost ---------- -->
+<div class="cost-wrap">
+  <div class="gas-sign">
+    <h2>Fuel estimate · 2015 Nissan Rogue</h2>
+    <div class="gas-big">$95–105 <span style="font-size:.45em;color:#fff;font-weight:600">each way</span></div>
+    <div style="margin-top:14px">
+      <div class="gas-line"><span>Distance</span><b>≈ 770 mi</b></div>
+      <div class="gas-line"><span>Real-world highway mpg, loaded</span><b>27–28</b></div>
+      <div class="gas-line"><span>Fuel needed</span><b>≈ 28–29 gal</b></div>
+      <div class="gas-line"><span>Blended price along route</span><b>≈ $3.55 / gal</b></div>
+      <div class="gas-line"><span>Round trip</span><b>$190–210</b></div>
+    </div>
+  </div>
+  <div class="note-card">
+    <h2>Trip notes</h2>
+    <ul>
+      <li>Route skips Kansas City entirely: Council Bluffs → US-75 south → Topeka → Kansas Turnpike → Wichita → I-35. Only ~40 min longer than the KC route.</li>
+      <li>Kansas Turnpike (Topeka → Wichita) is cashless: about $10–12; a bill is mailed to your plate without a K-TAG.</li>
+      <li>Fill up in Johnston before leaving, then again in Oklahoma where gas is cheapest on the route.</li>
+      <li>Long day (~14.5 hrs door to door). Optional split: overnight in Wichita or Edmond, arrive Frisco by lunch next day.</li>
+    </ul>
+  </div>
+</div>
+
+<footer>Johnston, IA → Frisco, TX · family road-trip plan · times assume a 7:30 AM departure</footer>
+
+</body>
+</html>
